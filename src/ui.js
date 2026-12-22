@@ -32,6 +32,6 @@ function layout(c, name, body, { plain, about } = {}) {
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#main">Skip to content</a><div class="scene" aria-hidden="true"><i></i><i></i><i></i>${astrolabe}</div>
 <header><div class="bar"><a class="brand" href="/">${s.name}</a><button class="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav">${menu.map(([h, l]) => link(h, l))}${u ? act('/logout', 'Sign out') : html`<a class="btn gold" href="/login">Sign in</a>`}</nav></div>${mine && html`<div class="sub"><nav class="bar" aria-label="Your area">${mine.map(([h, l]) => link(h, l))}</nav></div>`}</header>
 <main id="main">${n && html`<p class="note${bad && ' bad'}" role="status">${bad ? n.slice(1) : n}</p>`}${body}</main>
-<footer><div class="bar"><span>${s.name}${s.contact && html`<br>${s.contact}`}</span><span>Independent portal. Not an official university website.</span></div></footer></body></html>`.toString();
+<footer><div class="bar"><span>${s.rights && html`© ${new Date().getFullYear()} ${s.rights}. All rights reserved.`}${s.contact && html`<br>${s.contact}`}</span><span>alkhaleely</span></div></footer></body></html>`.toString();
 }
 module.exports = { astrolabe, html, lines, Safe, when, date, toLocal, fromLocal, num, list, field, pick, check, file, act, table, fold, layout };

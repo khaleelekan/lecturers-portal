@@ -72,3 +72,16 @@ test('results from Excel and CSV files', async () => {
   let p = (await up(fs.readFileSync(__dirname + '/results.xlsx'), 'r.xlsx')).text; assert.match(p, /2 scores added/); assert.match(p, /2 more are saved/); assert.match(p, /230000001, Project: 44/); assert.equal((await q(`select s.score from scores s join columns k on k.id=s.column_id where k.name='Project' and user_id<>$1`, S.id)).score, 25); assert.equal(await q(`select 1 as x from columns where name in('Total','Name','S/N')`), undefined);
   assert.match((await up('Matric No,Exam\n230000001,60\n', 'r.csv')).text, /1 score added/); assert.match((await up('Matric No,Viva\n230000001,6\n', 'r.csv')).text, /needs its maximum/); assert.match((await up('Matric No,Exam (60)\n230000001,6\n', 'r.csv')).text, /already set over 70/); assert.match((await up('Name,Quiz (5)\nA,6\n', 'r.csv')).text, /heading row/); assert.match((await up(Buffer.from('PK\u0003broken'), 'r.xlsx')).text, /could not be read/); assert.match((await up('%PDF-1.4\n%\u0000', 'r.pdf')).text, /could not be read|heading row/);
 });
+
+test('students can see their total as soon as they submit', async () => {
+  const s = new Client(); await s.login('230000001'); const to = (await L.go('/manage/courses/1/tests/new', { title: 'Quick', opens_at: local(-5), closes_at: local(60), minutes: 20, instant: '1', show_answers: '1' })).to.split('?')[0], id = Number(to.split('/').pop()), u = '/my/tests/' + id;
+  await L.go(to + '/paste', { text: '1. Capital? (2 marks)\n*A. Abuja\nB. Kano\n\n2. Explain (5 marks)' }); await L.go(to + '/publish', { a: 1 }); const [c, e] = await db.all('select id from questions where test_id=$1 order by position', id);
+  await s.go(u + '/start', { a: 1 }); await s.go(u + '/submit', { [`a[q${c.id}]`]: '1', [`a[q${e.id}]`]: 'because' }); let p = (await s.go(u)).text; assert.match(p, /0 out of 2/); assert.match(p, /so far/); assert.doesNotMatch(p, /Abuja|Capital/); assert.match((await s.go('/my/courses/1')).text, /See your result/);
+  const a = (await q('select id from attempts where test_id=$1', id)).id; await L.go('/manage/attempts/' + a, { [`s[q${e.id}]`]: '4' }); p = (await s.go(u)).text; assert.match(p, /4 out of 7/); assert.doesNotMatch(p, /so far/);
+  await db.all('update tests set closes_at=now() where id=$1', id); assert.match((await s.go(u)).text, /Correct answer: Abuja/); await db.all('update tests set instant=false where id=$1', id); assert.match((await s.go(u)).text, /You submitted this test/);
+});
+
+test('footer shows the copyright owner and the admin can change it', async () => {
+  assert.match((await G.go('/')).text, /© \d{4} Alkhaleely Publications\. All rights reserved\./); await A.go('/admin/site', { name: 'Lecturer Portal', intro: 'x', contact: '', rights: 'New <Owner>.' }); assert.match((await G.go('/')).text, /New &lt;Owner&gt;\. All rights/);
+  await db.all(`delete from settings where owner=0 and key='rights'`); await require('../src/profile')(db); assert.match((await G.go('/')).text, /Alkhaleely Publications/); assert.equal((await q(`select count(*)::int as n from users where slug='bashiru-abdul-raheem'`)).n, 1);
+});

@@ -27,7 +27,7 @@ const publications = [
 ];
 // Adds Dr. Abdul-Raheem as the first lecturer. The admin makes his password.
 module.exports = async function firstContent(db, x) {
-  for (const [k, v] of [['name', 'Lecturer Portal'], ['intro', 'Courses, live classes, recorded lectures, tests and results from your lecturers, in one place.'], ['contact', '']]) await db.all('insert into settings(owner,key,value) values(0,$1,$2) on conflict do nothing', k, v);
+  for (const [k, v] of [['name', 'Lecturer Portal'], ['intro', 'Courses, live classes, recorded lectures, tests and results from your lecturers, in one place.'], ['contact', ''], ['rights', 'Alkhaleely Publications']]) await db.all('insert into settings(owner,key,value) values(0,$1,$2) on conflict do nothing', k, v);
   if (await db.one(`select 1 as x from users where role='lecturer' limit 1`) || (await db.one(`select 1 as x from settings where owner=0 and key='started'`))) return;
   const u = (await db.one(`insert into users(role,name,email,slug,pass_hash) values('lecturer',$1,$2,'bashiru-abdul-raheem','none') returning id`, settings.name, settings.email)).id;
   for (const p of publications) await db.all('insert into publications(title,authors,venue,year,link,owner) values($1,$2,$3,$4,$5,$6)', ...p, u);

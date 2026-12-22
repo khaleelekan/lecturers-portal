@@ -41,6 +41,7 @@ create table if not exists live_joins(live_id int not null references lives(id) 
 create table if not exists supervision(
   id serial primary key, owner int not null references users(id) on delete cascade, name text not null, matric text not null default '', degree text not null, topic text not null, stage text not null, year text not null default '', open_to_all boolean not null default false);
 create table if not exists supervision_notes(id serial primary key, supervision_id int not null references supervision(id) on delete cascade, body text not null, share boolean not null default true, created_at timestamptz not null default now());
+alter table tests add column if not exists instant boolean not null default false;
 `;
 
 async function openDb({ memory = false } = {}) {
