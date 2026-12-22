@@ -1,0 +1,28 @@
+{
+  "name": "lecturer-portal",
+  "version": "1.0.0",
+  "description": "A portal where each lecturer runs courses, tests, results and live classes",
+  "main": "server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo.js",
+    "test": "node --test test/site.test.js"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "bcryptjs": "^3.0.3",
+    "express": "^4.22.3",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "read-excel-file": "^9.3.32"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
